@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AI Story Video Helper — Idea in, full story pack out</title>
+<meta name="description" content="Write one story idea and get a full YouTube story pack: script, scene prompts, title, thumbnail text, voice-over and upload kit in 10 languages." />
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#070812; --panel:rgba(255,255,255,.055); --panel2:rgba(255,255,255,.085);
+    --line:rgba(255,255,255,.11); --text:#f6f7ff; --muted:#aeb4d8;
+    --violet:#7c5cff; --pink:#ff4ecd; --cyan:#25d6ff; --gold:#ffd166;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:Inter,system-ui,Arial,sans-serif;margin:0;color:var(--text);
+    background:
+      radial-gradient(900px 500px at 15% -10%, rgba(124,92,255,.45), transparent 60%),
+      radial-gradient(800px 500px at 90% 0%, rgba(255,78,205,.32), transparent 60%),
+      radial-gradient(700px 600px at 50% 110%, rgba(37,214,255,.22), transparent 60%),
+      var(--bg);
+    min-height:100vh;
+  }
+  .wrap{max-width:980px;margin:0 auto;padding:0 18px 72px}
+  nav{display:flex;align-items:center;justify-content:space-between;padding:20px 0}
+  .logo{display:flex;align-items:center;gap:11px;font-weight:900;letter-spacing:-.02em}
+  .logoMark{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;font-size:20px;
+    background:linear-gradient(135deg,var(--violet),var(--pink));box-shadow:0 10px 30px rgba(124,92,255,.45)}
+  .badge{font-size:12px;font-weight:700;color:#dff8ff;background:rgba(37,214,255,.13);
+    border:1px solid rgba(37,214,255,.35);padding:7px 11px;border-radius:999px}
+  .hero{text-align:center;padding:38px 0 30px}
+  .eyebrow{color:var(--cyan);font-weight:800;letter-spacing:.14em;text-transform:uppercase;font-size:12px}
+  h1{font-size:clamp(38px,7vw,68px);line-height:.98;letter-spacing:-.045em;margin:14px 0}
+  h1 .grad{background:linear-gradient(90deg,var(--cyan),var(--violet),var(--pink));
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{color:var(--muted);font-size:18px;line-height:1.65;max-width:720px;margin:0 auto}
+  .pills{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:22px}
+  .pill{font-size:13px;color:#e7e9ff;background:var(--panel);border:1px solid var(--line);
+    padding:8px 12px;border-radius:999px}
+  .card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);
+    border-radius:22px;padding:22px;margin-bottom:16px;backdrop-filter:blur(14px);
+    box-shadow:0 24px 60px rgba(0,0,0,.28)}
+  .step{display:flex;align-items:center;gap:10px;font-weight:800;margin:0 0 14px}
+  .num{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:14px;
+    background:linear-gradient(135deg,var(--violet),var(--pink))}
+  textarea,input,select{width:100%;padding:14px;border-radius:14px;border:1px solid var(--line);
+    background:rgba(5,6,18,.62);color:#fff;font-size:16px;font-family:inherit;outline:none}
+  textarea:focus,input:focus,select:focus{border-color:var(--violet);box-shadow:0 0 0 4px rgba(124,92,255,.18)}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .char{display:grid;grid-template-columns:1fr 1fr 1.4fr auto;gap:8px;margin-bottom:8px}
+  @media(max-width:700px){.row{grid-template-columns:1fr}.char{grid-template-columns:1fr 1fr}}
+  button{cursor:pointer;border:0;border-radius:13px;padding:12px 18px;font-size:15px;font-weight:750;font-family:inherit}
+  .primary{width:100%;padding:17px;font-size:18px;color:#fff;
+    background:linear-gradient(90deg,var(--violet),var(--pink));
+    box-shadow:0 16px 38px rgba(255,78,205,.28);transition:.2s}
+  .primary:hover{transform:translateY(-1px)}
+  .primary:disabled{opacity:.55;transform:none}
+  .ghost{background:rgba(255,255,255,.08);color:#eef0ff;border:1px solid var(--line)}
+  .small{padding:9px 13px;font-size:14px}
+  .examples{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .examples button{font-size:13px;padding:8px 11px}
+  #status{min-height:24px;color:var(--gold);margin:13px 0 0;text-align:center}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .tabs button.active{background:linear-gradient(90deg,var(--violet),var(--pink));color:#fff;border-color:transparent}
+  pre{white-space:pre-wrap;word-wrap:break-word;background:rgba(5,6,18,.66);
+    border:1px solid var(--line);border-radius:16px;padding:18px;line-height:1.7;font-family:inherit}
+  .hidden{display:none}
+  .features{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:22px}
+  @media(max-width:700px){.features{grid-template-columns:1fr}}
+  .feature{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px}
+  .feature b{display:block;margin-bottom:6px}
+  .feature span{color:var(--muted);line-height:1.55;font-size:14px}
+  footer{text-align:center;color:#7f86b3;font-size:13px;padding-top:28px}
+  body.light{--bg:#f4f5fb;--panel:rgba(20,24,60,.05);--panel2:rgba(20,24,60,.08);
+    --line:rgba(20,24,60,.13);--text:#141838;--muted:#565d8c;
+    background:radial-gradient(900px 500px at 15% -10%, rgba(124,92,255,.22), transparent 60%),
+    radial-gradient(800px 500px at 90% 0%, rgba(255,78,205,.16), transparent 60%),var(--bg)}
+  body.light textarea,body.light input,body.light select{background:#fff;color:#141838}
+  body.light pre{background:#fff}
+  body.light .ghost{background:rgba(20,24,60,.06);color:#232946}
+  body.light .pill{color:#232946}
+  .themeBtn{font-size:14px;padding:9px 14px}
+  .waFloat{position:fixed;right:18px;bottom:18px;z-index:50;background:#25d366;color:#fff;
+    padding:14px 18px;border-radius:999px;font-weight:800;text-decoration:none;
+    box-shadow:0 14px 34px rgba(37,211,102,.4)}
+  .authBar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .banner{position:relative;overflow:hidden;border-radius:28px;padding:44px 28px;margin:8px 0 22px;
+    background:linear-gradient(120deg,#160b36,#4c1d95 42%,#be185d 78%,#f59e0b);
+    box-shadow:0 30px 80px rgba(124,92,255,.35)}
+  .banner:before{content:"";position:absolute;inset:0;
+    background:radial-gradient(420px 220px at 18% 0%,rgba(255,255,255,.28),transparent 60%),
+    radial-gradient(380px 240px at 92% 110%,rgba(37,214,255,.35),transparent 60%)}
+  .banner>*{position:relative}
+  .banner h1{color:#fff}
+  .banner .sub{color:#e9e4ff}
+  .mockRow{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:28px}
+  @media(max-width:700px){.mockRow{grid-template-columns:1fr}}
+  .mock{background:rgba(5,6,18,.55);border:1px solid rgba(255,255,255,.22);border-radius:18px;padding:16px;text-align:left}
+  .mock b{display:block;margin-bottom:6px}
+  .mock span{color:#cfd3ff;font-size:14px;line-height:1.55}
+  .sectionTitle{text-align:center;font-size:30px;letter-spacing:-.03em;margin:38px 0 16px}
+  .priceGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  @media(max-width:700px){.priceGrid{grid-template-columns:1fr}}
+  .price{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:22px;text-align:center}
+  .price .amt{font-size:34px;font-weight:900;margin:8px 0}
+  .price.pop{border-color:var(--pink);box-shadow:0 18px 44px rgba(255,78,205,.22)}
+  .price span{color:var(--muted);line-height:1.6;font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <div class="logo"><span class="logoMark">▶</span> AI Story Video Helper</div>
+    <span class="authBar"><span class="badge" id="creditBadge">3 free stories</span><button class="ghost themeBtn" id="authBtn" type="button">Log in</button><button class="ghost themeBtn" id="themeBtn" type="button">☀ Light</button></span>
+  </nav>
+
+  <section class="hero banner">
+    <div class="eyebrow" style="color:#ffd166">For story YouTubers</div>
+    <h1>Just write the idea.<br>Get the full story ready.</h1>
+    <p class="sub">Script, scene prompts, title, thumbnail, voice-over and upload kit — written by real AI from your own idea, in your language.</p>
+    <div class="pills">
+      <span class="pill">Any idea works</span>
+      <span class="pill">10 languages</span>
+      <span class="pill">1–6 characters</span>
+      <span class="pill">3 free stories</span>
+    </div>
+    <div class="mockRow">
+      <div class="mock"><b>1 · Idea likho</b><span>“A rich boy loves a poor girl” — bas ek line.</span></div>
+      <div class="mock"><b>2 · AI kahani likhega</b><span>Script, scenes aur voice-over khud ban jayega.</span></div>
+      <div class="mock"><b>3 · Download &amp; upload</b><span>Thumbnail, title, tags ke saath poora pack.</span></div>
+    </div>
+  </section>
+
+  <div class="card hidden" id="authCard">
+    <p class="step">Log in / Sign up</p>
+    <p style="color:var(--muted);margin-top:0">New users get 3 free stories. Credits finish hon to WhatsApp par rabta karo.</p>
+    <div class="row">
+      <input id="authEmail" type="email" placeholder="Email">
+      <input id="authPassword" type="password" placeholder="Password">
+    </div>
+    <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+      <button class="ghost small" id="loginBtn" type="button">Log in</button>
+      <button class="ghost small" id="signupBtn" type="button">Sign up free</button>
+      <button class="ghost small hidden" id="logoutBtn" type="button">Log out</button>
+      <a class="ghost small hidden" id="adminLink" href="admin.html" style="text-decoration:none">Admin panel</a>
+    </div>
+    <p id="authStatus" style="color:var(--gold)"></p>
+  </div>
+
+  <div class="card">
+    <p class="step"><span class="num">1</span> Your idea</p>
+    <textarea id="idea" rows="3" placeholder="Example: cat and women love"></textarea>
+    <div class="examples">
+      <button class="ghost" type="button" data-idea="A poor girl marries a rich boy who hates her, then he falls in love">Hate to love</button>
+      <button class="ghost" type="button" data-idea="cat and women love">Cat &amp; woman</button>
+      <button class="ghost" type="button" data-idea="A mother sacrifices everything for her son's education">Mother's sacrifice</button>
+      <button class="ghost" type="button" data-idea="A boy spends one night in a haunted haveli for a bet">Horror haveli</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <p class="step"><span class="num">2</span> Language &amp; characters</p>
+    <div class="row">
+      <select id="language">
+        <option>English</option><option>Urdu</option><option>Hindi</option>
+        <option>Arabic</option><option>Russian</option><option>Spanish</option>
+        <option>Indonesian</option><option>Turkish</option><option>Portuguese</option>
+        <option>Bengali</option>
+      </select>
+      <select id="length">
+        <option value="1">1 minute (Shorts)</option>
+        <option value="3">3 minutes</option>
+        <option value="6" selected>6 minutes</option>
+        <option value="10">10 minutes</option>
+      </select>
+    </div>
+    <div style="height:12px"></div>
+    <div id="characters"></div>
+    <button class="ghost small" id="addChar" type="button">+ Add character</button>
+  </div>
+
+  <div class="card">
+    <p class="step"><span class="num">3</span> Generate</p>
+    <button class="primary" id="generate" type="button">Generate my story pack</button>
+    <p id="status"></p>
+  </div>
+
+  <div class="card hidden" id="resultCard">
+    <p style="color:#aeb4d8;font-size:14px;margin:0 0 12px">Note: Scene prompts stay in English on purpose — AI image/video tools understand English best.</p><div class="tabs" id="tabs"></div>
+    <pre id="output"></pre>
+    <div id="thumbBox" class="hidden" style="margin:12px 0">
+      <canvas id="thumbCanvas" width="1280" height="720" style="width:100%;border-radius:16px;border:1px solid var(--line)"></canvas>
+      <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+        <button class="ghost small" id="thumbDownload" type="button">Download thumbnail PNG</button>
+        <button class="ghost small" id="thumbStyle" type="button">Change thumbnail style</button>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="ghost small" id="copyBtn" type="button">Copy this tab</button>
+      <button class="ghost small" id="downloadBtn" type="button">Download full pack (.txt)</button>
+    </div>
+  </div>
+
+  <section class="features">
+    <div class="feature"><b>Real AI writing</b><span>Every story is written fresh from your idea — not a fixed template.</span></div>
+    <div class="feature"><b>Same characters</b><span>Scene prompts repeat exact character looks for consistency.</span></div>
+    <div class="feature"><b>Ready to upload</b><span>Title, thumbnail text, description and tags included.</span></div>
+  </section>
+
+  <h2 class="sectionTitle">Pricing</h2>
+  <section class="priceGrid">
+    <div class="price"><b>Free</b><div class="amt">Rs. 0</div><span>3 story packs<br>10 languages<br>Thumbnail download</span></div>
+    <div class="price pop"><b>Creator Pack</b><div class="amt">Rs. 499</div><span>30 story packs<br>WhatsApp par payment<br>JazzCash / Easypaisa</span></div>
+    <div class="price"><b>Monthly</b><div class="amt">Rs. 999</div><span>100 story packs<br>Priority support<br>WhatsApp par payment</span></div>
+  </section>
+  <p style="text-align:center;color:var(--muted)">Credits lene ke liye neeche WhatsApp button dabao.</p>
+
+  <footer>AI Story Video Helper · Made for story creators</footer>
+</div>
+<a class="waFloat" id="waBtn" href="#" target="_blank" rel="noopener">WhatsApp par rabta karo</a>
+
+<script>
+const themeBtn=document.getElementById('themeBtn');
+function setTheme(light){document.body.classList.toggle('light',light);themeBtn.textContent=light?'🌙 Dark':'☀ Light';try{localStorage.setItem('theme',light?'light':'dark')}catch(e){}}
+themeBtn.onclick=()=>setTheme(!document.body.classList.contains('light'));
+try{if(localStorage.getItem('theme')==='light')setTheme(true)}catch(e){}
+const cfg = window.APP_CONFIG || {};
+const sb = (cfg.SUPABASE_URL && !cfg.SUPABASE_URL.includes('PASTE') && window.supabase)
+  ? window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY) : null;
+let session = null;
+const waNumber = cfg.WHATSAPP_NUMBER || '';
+document.getElementById('waBtn').href = 'https://wa.me/' + waNumber + '?text=' + encodeURIComponent('Assalam o Alaikum, mujhe AI Story Video Helper ke credits chahiye.');
+async function refreshAuth() {
+  const badge = document.getElementById('creditBadge');
+  const authBtn = document.getElementById('authBtn');
+  if (!sb) { badge.textContent = 'Login setup pending'; return; }
+  const { data } = await sb.auth.getSession();
+  session = data.session;
+  document.getElementById('logoutBtn').classList.toggle('hidden', !session);
+  if (!session) { badge.textContent = '3 free stories — log in'; authBtn.textContent = 'Log in'; return; }
+  authBtn.textContent = session.user.email;
+  try {
+    const r = await fetch('/api/me', { headers: { Authorization: 'Bearer ' + session.access_token } });
+    const d = await r.json();
+    if (r.ok) {
+      badge.textContent = d.isAdmin ? 'Admin — unlimited' : d.credits + ' credits left';
+      document.getElementById('adminLink').classList.toggle('hidden', !d.isAdmin);
+    }
+  } catch (e) {}
+}
+document.getElementById('authBtn').onclick = () => {
+  document.getElementById('authCard').classList.toggle('hidden');
+  document.getElementById('authCard').scrollIntoView({ behavior: 'smooth' });
+};
+document.getElementById('loginBtn').onclick = async () => {
+  const st = document.getElementById('authStatus');
+  if (!sb) { st.textContent = 'Login setup abhi pending hai.'; return; }
+  const { error } = await sb.auth.signInWithPassword({
+    email: document.getElementById('authEmail').value.trim(),
+    password: document.getElementById('authPassword').value
+  });
+  st.textContent = error ? error.message : 'Login ho gaya.';
+  refreshAuth();
+};
+document.getElementById('signupBtn').onclick = async () => {
+  const st = document.getElementById('authStatus');
+  if (!sb) { st.textContent = 'Login setup abhi pending hai.'; return; }
+  const { error } = await sb.auth.signUp({
+    email: document.getElementById('authEmail').value.trim(),
+    password: document.getElementById('authPassword').value
+  });
+  st.textContent = error ? error.message : 'Account ban gaya. Agar email confirmation on hai to email check karo, phir login karo.';
+  refreshAuth();
+};
+document.getElementById('logoutBtn').onclick = async () => { if (sb) await sb.auth.signOut(); refreshAuth(); };
+refreshAuth();
+
+const charsEl = document.getElementById('characters');
+function addCharacter(name='', type='', look='') {
+  if (charsEl.children.length >= 6) return;
+  const div = document.createElement('div');
+  div.className = 'char';
+  div.innerHTML =
+    '<input placeholder="Name" value="' + name + '">' +
+    '<input placeholder="Type (girl, cat, mother...)" value="' + type + '">' +
+    '<input placeholder="Look (age, hair, clothes)" value="' + look + '">' +
+    '<button class="ghost small" type="button">Remove</button>';
+  div.querySelector('button').onclick = () => {
+    if (charsEl.children.length > 1) div.remove();
+  };
+  charsEl.appendChild(div);
+}
+addCharacter('Arham','boy','28 years old, short black hair, light beard, black shalwar kameez');
+addCharacter('Mahnoor','girl','24 years old, long black hair, maroon embroidered shalwar kameez');
+document.getElementById('addChar').onclick = () => addCharacter();
+
+document.querySelectorAll('[data-idea]').forEach(btn => {
+  btn.onclick = () => { document.getElementById('idea').value = btn.dataset.idea; };
+});
+
+let pack = null;
+let currentTab = 'script';
+const tabDefs = [
+  ['script','Script'], ['scenePrompts','Scene Prompts'], ['voiceOver','Voice-over'],
+  ['title','Title & Thumbnail'], ['upload','Description & Tags']
+];
+
+function tabText(key) {
+  if (!pack) return '';
+  if (key === 'scenePrompts') return (pack.scenePrompts || []).map((s,i)=>'Scene ' + (i+1) + ': ' + s).join('\n\n');
+  if (key === 'title') return 'Title: ' + pack.title + '\n\nThumbnail text: ' + pack.thumbnailText;
+  if (key === 'upload') return pack.description + '\n\nTags: ' + (pack.tags||[]).join(', ');
+  return pack[key] || '';
+}
+
+function renderTabs() {
+  const tabs = document.getElementById('tabs');
+  tabs.innerHTML = '';
+  tabDefs.forEach(([key,label]) => {
+    const b = document.createElement('button');
+    b.className = 'ghost small' + (key === currentTab ? ' active' : '');
+    b.textContent = label;
+    b.onclick = () => { currentTab = key; renderTabs(); };
+    tabs.appendChild(b);
+  });
+  document.getElementById('output').textContent = tabText(currentTab);
+  document.getElementById('thumbBox').classList.toggle('hidden', currentTab !== 'title');
+  if (currentTab === 'title') drawThumbnail();
+}
+
+document.getElementById('generate').onclick = async () => {
+  const idea = document.getElementById('idea').value.trim();
+  const status = document.getElementById('status');
+  if (idea.length < 3) { status.textContent = 'Please write your story idea first.'; return; }
+  const characters = [...charsEl.children].map(div => {
+    const [name, type, look] = [...div.querySelectorAll('input')].map(i => i.value.trim());
+    return { name, type, look };
+  }).filter(c => c.name);
+
+  status.textContent = 'AI is writing your story... this can take 20-60 seconds.';
+  document.getElementById('generate').disabled = true;
+  try {
+    const res = await fetch('/api/generate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...(session ? { Authorization: 'Bearer ' + session.access_token } : {}) },
+      body: JSON.stringify({
+        idea,
+        language: document.getElementById('language').value,
+        lengthMinutes: Number(document.getElementById('length').value),
+        characters
+      })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Something went wrong');
+    pack = data.pack;
+    currentTab = 'script';
+    document.getElementById('resultCard').classList.remove('hidden');
+    renderTabs();
+    status.textContent = 'Your story pack is ready.' + (data.creditsLeft !== undefined ? ' Credits left: ' + data.creditsLeft : ''); refreshAuth();
+    document.getElementById('resultCard').scrollIntoView({ behavior: 'smooth' });
+  } catch (e) {
+    status.textContent = e.message;
+    if (/log in|free stories are finished/i.test(e.message)) document.getElementById('authCard').classList.remove('hidden');
+  } finally {
+    document.getElementById('generate').disabled = false;
+  }
+};
+
+let thumbStyleIndex = 0;
+const thumbStyles = [
+  ['#1a0533','#7c5cff','#ff4ecd'], ['#2b0a0a','#ff6b35','#ffd166'],
+  ['#02131f','#0ea5e9','#22d3ee'], ['#120024','#db2777','#f59e0b']
+];
+function drawThumbnail() {
+  if (!pack) return;
+  const c = document.getElementById('thumbCanvas');
+  const x = c.getContext('2d');
+  const [bg, a, b] = thumbStyles[thumbStyleIndex % thumbStyles.length];
+  const g = x.createLinearGradient(0,0,1280,720);
+  g.addColorStop(0,bg); g.addColorStop(.55,a); g.addColorStop(1,b);
+  x.fillStyle = g; x.fillRect(0,0,1280,720);
+  x.fillStyle = 'rgba(0,0,0,.28)'; x.fillRect(0,470,1280,250);
+  x.textAlign = 'center';
+  x.fillStyle = '#ffd166';
+  x.font = '900 54px Inter, Arial, sans-serif';
+  x.fillText('AI STORY', 640, 110);
+  const words = String(pack.thumbnailText || pack.title || 'Story').split(/\s+/);
+  const lines = []; let line = '';
+  words.forEach(w => { if ((line + ' ' + w).trim().length > 16) { lines.push(line.trim()); line = w; } else line += ' ' + w; });
+  if (line.trim()) lines.push(line.trim());
+  x.fillStyle = '#ffffff';
+  x.shadowColor = 'rgba(0,0,0,.65)'; x.shadowBlur = 18; x.shadowOffsetY = 6;
+  x.font = '900 104px Inter, Arial, sans-serif';
+  lines.slice(0,3).forEach((l,i) => x.fillText(l.toUpperCase(), 640, 300 + i*118));
+  x.shadowBlur = 0;
+  x.font = '700 40px Inter, Arial, sans-serif';
+  x.fillStyle = '#ffffff';
+  const title = String(pack.title || '');
+  x.fillText(title.length > 58 ? title.slice(0,58) + '…' : title, 640, 650);
+}
+document.getElementById('thumbStyle').onclick = () => { thumbStyleIndex++; drawThumbnail(); };
+document.getElementById('thumbDownload').onclick = () => {
+  const a = document.createElement('a');
+  a.href = document.getElementById('thumbCanvas').toDataURL('image/png');
+  a.download = 'thumbnail.png';
+  a.click();
+};
+
+document.getElementById('copyBtn').onclick = async () => {
+  try { await navigator.clipboard.writeText(tabText(currentTab)); } catch (e) {}
+};
+
+document.getElementById('downloadBtn').onclick = () => {
+  if (!pack) return;
+  const full = tabDefs.map(([key,label]) => '===== ' + label + ' =====\n\n' + tabText(key)).join('\n\n');
+  const blob = new Blob([full], { type: 'text/plain;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'story-pack.txt';
+  a.click();
+  URL.revokeObjectURL(a.href);
+};
+</script>
+</body>
+</html>
