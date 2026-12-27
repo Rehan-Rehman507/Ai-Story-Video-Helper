@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Admin — AI Story Video Helper</title>
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  body{font-family:system-ui,Arial,sans-serif;background:#070812;color:#f6f7ff;margin:0;padding:24px}
+  .wrap{max-width:900px;margin:0 auto}
+  .card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:20px;margin-bottom:14px}
+  input{padding:11px;border-radius:11px;border:1px solid rgba(255,255,255,.15);background:#0b0d22;color:#fff}
+  button{cursor:pointer;border:0;border-radius:11px;padding:11px 16px;font-weight:750;background:linear-gradient(90deg,#7c5cff,#ff4ecd);color:#fff}
+  .ghost{background:rgba(255,255,255,.09)}
+  table{width:100%;border-collapse:collapse}td,th{padding:10px;border-bottom:1px solid rgba(255,255,255,.1);text-align:left}
+  #status{color:#ffd166}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Admin Panel</h1>
+  <p><a href="index.html" style="color:#25d6ff">← Website par wapas</a></p>
+  <div class="card">
+    <p>Apni admin email se login karo. Sirf ADMIN_EMAIL wala account users dekh sakta hai.</p>
+    <input id="email" type="email" placeholder="Admin email">
+    <input id="password" type="password" placeholder="Password">
+    <button id="login" type="button">Log in</button>
+    <button id="load" class="ghost" type="button">Users load karo</button>
+    <p id="status"></p>
+  </div>
+  <div class="card">
+    <table>
+      <thead><tr><th>Email</th><th>Credits</th><th>Joined</th><th>Credits add karo</th></tr></thead>
+      <tbody id="rows"><tr><td colspan="4">Login kar ke users load karo.</td></tr></tbody>
+    </table>
+  </div>
+</div>
+<script>
+const cfg = window.APP_CONFIG || {};
+const sb = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
+let session = null;
+async function refresh() {
+  const { data } = await sb.auth.getSession();
+  session = data.session;
+  document.getElementById('status').textContent = session ? 'Logged in: ' + session.user.email : 'Login nahi hua.';
+}
+document.getElementById('login').onclick = async () => {
+  const { error } = await sb.auth.signInWithPassword({
+    email: document.getElementById('email').value.trim(),
+    password: document.getElementById('password').value
+  });
+  document.getElementById('status').textContent = error ? error.message : 'Login ho gaya.';
+  await refresh(); loadUsers();
+};
+async function loadUsers() {
+  await refresh();
+  if (!session) return;
+  const r = await fetch('/api/admin', { headers: { Authorization: 'Bearer ' + session.access_token } });
+  const d = await r.json();
+  if (!r.ok) { document.getElementById('status').textContent = d.error || 'Error'; return; }
+  const rows = document.getElementById('rows');
+  rows.innerHTML = '';
+  d.users.forEach(u => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = '<td>' + u.email + '</td><td>' + u.credits + '</td><td>' +
+      new Date(u.created_at).toLocaleDateString() + '</td>' +
+      '<td><button type="button">+10</button> <button type="button">+30</button></td>';
+    const [b10, b30] = tr.querySelectorAll('button');
+    b10.onclick = () => addCredits(u.id, 10);
+    b30.onclick = () => addCredits(u.id, 30);
+    rows.appendChild(tr);
+  });
+  document.getElementById('status').textContent = d.users.length + ' users mile.';
+}
+async function addCredits(userId, amount) {
+  const r = await fetch('/api/admin', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + session.access_token },
+    body: JSON.stringify({ userId, addCredits: amount })
+  });
+  const d = await r.json();
+  document.getElementById('status').textContent = r.ok ? 'Credits add ho gaye: ' + d.user.email + ' = ' + d.user.credits : (d.error || 'Error');
+  loadUsers();
+}
+document.getElementById('load').onclick = loadUsers;
+refresh();
+</script>
+</body>
+</html>

@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>AI Story Video Helper — Idea in, full story pack out</title>
 <meta name="description" content="Write one story idea and get a full YouTube story pack: script, scene prompts, title, thumbnail text, voice-over and upload kit in 10 languages." />
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
@@ -74,26 +76,81 @@
   .feature b{display:block;margin-bottom:6px}
   .feature span{color:var(--muted);line-height:1.55;font-size:14px}
   footer{text-align:center;color:#7f86b3;font-size:13px;padding-top:28px}
+  body.light{--bg:#f4f5fb;--panel:rgba(20,24,60,.05);--panel2:rgba(20,24,60,.08);
+    --line:rgba(20,24,60,.13);--text:#141838;--muted:#565d8c;
+    background:radial-gradient(900px 500px at 15% -10%, rgba(124,92,255,.22), transparent 60%),
+    radial-gradient(800px 500px at 90% 0%, rgba(255,78,205,.16), transparent 60%),var(--bg)}
+  body.light textarea,body.light input,body.light select{background:#fff;color:#141838}
+  body.light pre{background:#fff}
+  body.light .ghost{background:rgba(20,24,60,.06);color:#232946}
+  body.light .pill{color:#232946}
+  .themeBtn{font-size:14px;padding:9px 14px}
+  .waFloat{position:fixed;right:18px;bottom:18px;z-index:50;background:#25d366;color:#fff;
+    padding:14px 18px;border-radius:999px;font-weight:800;text-decoration:none;
+    box-shadow:0 14px 34px rgba(37,211,102,.4)}
+  .authBar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .banner{position:relative;overflow:hidden;border-radius:28px;padding:44px 28px;margin:8px 0 22px;
+    background:linear-gradient(120deg,#160b36,#4c1d95 42%,#be185d 78%,#f59e0b);
+    box-shadow:0 30px 80px rgba(124,92,255,.35)}
+  .banner:before{content:"";position:absolute;inset:0;
+    background:radial-gradient(420px 220px at 18% 0%,rgba(255,255,255,.28),transparent 60%),
+    radial-gradient(380px 240px at 92% 110%,rgba(37,214,255,.35),transparent 60%)}
+  .banner>*{position:relative}
+  .banner h1{color:#fff}
+  .banner .sub{color:#e9e4ff}
+  .mockRow{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:28px}
+  @media(max-width:700px){.mockRow{grid-template-columns:1fr}}
+  .mock{background:rgba(5,6,18,.55);border:1px solid rgba(255,255,255,.22);border-radius:18px;padding:16px;text-align:left}
+  .mock b{display:block;margin-bottom:6px}
+  .mock span{color:#cfd3ff;font-size:14px;line-height:1.55}
+  .sectionTitle{text-align:center;font-size:30px;letter-spacing:-.03em;margin:38px 0 16px}
+  .priceGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  @media(max-width:700px){.priceGrid{grid-template-columns:1fr}}
+  .price{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:22px;text-align:center}
+  .price .amt{font-size:34px;font-weight:900;margin:8px 0}
+  .price.pop{border-color:var(--pink);box-shadow:0 18px 44px rgba(255,78,205,.22)}
+  .price span{color:var(--muted);line-height:1.6;font-size:14px}
 </style>
 </head>
 <body>
 <div class="wrap">
   <nav>
     <div class="logo"><span class="logoMark">▶</span> AI Story Video Helper</div>
-    <span class="badge">Real AI · 10 languages</span>
+    <span class="authBar"><span class="badge" id="creditBadge">3 free stories</span><button class="ghost themeBtn" id="authBtn" type="button">Log in</button><button class="ghost themeBtn" id="themeBtn" type="button">☀ Light</button></span>
   </nav>
 
-  <section class="hero">
-    <div class="eyebrow">For story YouTubers</div>
-    <h1>Just write the idea.<br><span class="grad">Get the full story ready.</span></h1>
-    <p class="sub">Script, scene prompts, title, thumbnail text, voice-over and upload kit — written by real AI from your own idea, in your language.</p>
+  <section class="hero banner">
+    <div class="eyebrow" style="color:#ffd166">For story YouTubers</div>
+    <h1>Just write the idea.<br>Get the full story ready.</h1>
+    <p class="sub">Script, scene prompts, title, thumbnail, voice-over and upload kit — written by real AI from your own idea, in your language.</p>
     <div class="pills">
       <span class="pill">Any idea works</span>
+      <span class="pill">10 languages</span>
       <span class="pill">1–6 characters</span>
-      <span class="pill">Character consistency</span>
-      <span class="pill">Copy &amp; download</span>
+      <span class="pill">3 free stories</span>
+    </div>
+    <div class="mockRow">
+      <div class="mock"><b>1 · Idea likho</b><span>“A rich boy loves a poor girl” — bas ek line.</span></div>
+      <div class="mock"><b>2 · AI kahani likhega</b><span>Script, scenes aur voice-over khud ban jayega.</span></div>
+      <div class="mock"><b>3 · Download &amp; upload</b><span>Thumbnail, title, tags ke saath poora pack.</span></div>
     </div>
   </section>
+
+  <div class="card hidden" id="authCard">
+    <p class="step">Log in / Sign up</p>
+    <p style="color:var(--muted);margin-top:0">New users get 3 free stories. Credits finish hon to WhatsApp par rabta karo.</p>
+    <div class="row">
+      <input id="authEmail" type="email" placeholder="Email">
+      <input id="authPassword" type="password" placeholder="Password">
+    </div>
+    <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+      <button class="ghost small" id="loginBtn" type="button">Log in</button>
+      <button class="ghost small" id="signupBtn" type="button">Sign up free</button>
+      <button class="ghost small hidden" id="logoutBtn" type="button">Log out</button>
+      <a class="ghost small hidden" id="adminLink" href="admin.html" style="text-decoration:none">Admin panel</a>
+    </div>
+    <p id="authStatus" style="color:var(--gold)"></p>
+  </div>
 
   <div class="card">
     <p class="step"><span class="num">1</span> Your idea</p>
@@ -134,8 +191,15 @@
   </div>
 
   <div class="card hidden" id="resultCard">
-    <div class="tabs" id="tabs"></div>
+    <p style="color:#aeb4d8;font-size:14px;margin:0 0 12px">Note: Scene prompts stay in English on purpose — AI image/video tools understand English best.</p><div class="tabs" id="tabs"></div>
     <pre id="output"></pre>
+    <div id="thumbBox" class="hidden" style="margin:12px 0">
+      <canvas id="thumbCanvas" width="1280" height="720" style="width:100%;border-radius:16px;border:1px solid var(--line)"></canvas>
+      <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+        <button class="ghost small" id="thumbDownload" type="button">Download thumbnail PNG</button>
+        <button class="ghost small" id="thumbStyle" type="button">Change thumbnail style</button>
+      </div>
+    </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
       <button class="ghost small" id="copyBtn" type="button">Copy this tab</button>
       <button class="ghost small" id="downloadBtn" type="button">Download full pack (.txt)</button>
@@ -148,10 +212,74 @@
     <div class="feature"><b>Ready to upload</b><span>Title, thumbnail text, description and tags included.</span></div>
   </section>
 
+  <h2 class="sectionTitle">Pricing</h2>
+  <section class="priceGrid">
+    <div class="price"><b>Free</b><div class="amt">Rs. 0</div><span>3 story packs<br>10 languages<br>Thumbnail download</span></div>
+    <div class="price pop"><b>Creator Pack</b><div class="amt">Rs. 499</div><span>30 story packs<br>WhatsApp par payment<br>JazzCash / Easypaisa</span></div>
+    <div class="price"><b>Monthly</b><div class="amt">Rs. 999</div><span>100 story packs<br>Priority support<br>WhatsApp par payment</span></div>
+  </section>
+  <p style="text-align:center;color:var(--muted)">Credits lene ke liye neeche WhatsApp button dabao.</p>
+
   <footer>AI Story Video Helper · Made for story creators</footer>
 </div>
+<a class="waFloat" id="waBtn" href="#" target="_blank" rel="noopener">WhatsApp par rabta karo</a>
 
 <script>
+const themeBtn=document.getElementById('themeBtn');
+function setTheme(light){document.body.classList.toggle('light',light);themeBtn.textContent=light?'🌙 Dark':'☀ Light';try{localStorage.setItem('theme',light?'light':'dark')}catch(e){}}
+themeBtn.onclick=()=>setTheme(!document.body.classList.contains('light'));
+try{if(localStorage.getItem('theme')==='light')setTheme(true)}catch(e){}
+const cfg = window.APP_CONFIG || {};
+const sb = (cfg.SUPABASE_URL && !cfg.SUPABASE_URL.includes('PASTE') && window.supabase)
+  ? window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY) : null;
+let session = null;
+const waNumber = cfg.WHATSAPP_NUMBER || '';
+document.getElementById('waBtn').href = 'https://wa.me/' + waNumber + '?text=' + encodeURIComponent('Assalam o Alaikum, mujhe AI Story Video Helper ke credits chahiye.');
+async function refreshAuth() {
+  const badge = document.getElementById('creditBadge');
+  const authBtn = document.getElementById('authBtn');
+  if (!sb) { badge.textContent = 'Login setup pending'; return; }
+  const { data } = await sb.auth.getSession();
+  session = data.session;
+  document.getElementById('logoutBtn').classList.toggle('hidden', !session);
+  if (!session) { badge.textContent = '3 free stories — log in'; authBtn.textContent = 'Log in'; return; }
+  authBtn.textContent = session.user.email;
+  try {
+    const r = await fetch('/api/me', { headers: { Authorization: 'Bearer ' + session.access_token } });
+    const d = await r.json();
+    if (r.ok) {
+      badge.textContent = d.isAdmin ? 'Admin — unlimited' : d.credits + ' credits left';
+      document.getElementById('adminLink').classList.toggle('hidden', !d.isAdmin);
+    }
+  } catch (e) {}
+}
+document.getElementById('authBtn').onclick = () => {
+  document.getElementById('authCard').classList.toggle('hidden');
+  document.getElementById('authCard').scrollIntoView({ behavior: 'smooth' });
+};
+document.getElementById('loginBtn').onclick = async () => {
+  const st = document.getElementById('authStatus');
+  if (!sb) { st.textContent = 'Login setup abhi pending hai.'; return; }
+  const { error } = await sb.auth.signInWithPassword({
+    email: document.getElementById('authEmail').value.trim(),
+    password: document.getElementById('authPassword').value
+  });
+  st.textContent = error ? error.message : 'Login ho gaya.';
+  refreshAuth();
+};
+document.getElementById('signupBtn').onclick = async () => {
+  const st = document.getElementById('authStatus');
+  if (!sb) { st.textContent = 'Login setup abhi pending hai.'; return; }
+  const { error } = await sb.auth.signUp({
+    email: document.getElementById('authEmail').value.trim(),
+    password: document.getElementById('authPassword').value
+  });
+  st.textContent = error ? error.message : 'Account ban gaya. Agar email confirmation on hai to email check karo, phir login karo.';
+  refreshAuth();
+};
+document.getElementById('logoutBtn').onclick = async () => { if (sb) await sb.auth.signOut(); refreshAuth(); };
+refreshAuth();
+
 const charsEl = document.getElementById('characters');
 function addCharacter(name='', type='', look='') {
   if (charsEl.children.length >= 6) return;
@@ -201,6 +329,8 @@ function renderTabs() {
     tabs.appendChild(b);
   });
   document.getElementById('output').textContent = tabText(currentTab);
+  document.getElementById('thumbBox').classList.toggle('hidden', currentTab !== 'title');
+  if (currentTab === 'title') drawThumbnail();
 }
 
 document.getElementById('generate').onclick = async () => {
@@ -217,7 +347,7 @@ document.getElementById('generate').onclick = async () => {
   try {
     const res = await fetch('/api/generate', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', ...(session ? { Authorization: 'Bearer ' + session.access_token } : {}) },
       body: JSON.stringify({
         idea,
         language: document.getElementById('language').value,
@@ -231,13 +361,54 @@ document.getElementById('generate').onclick = async () => {
     currentTab = 'script';
     document.getElementById('resultCard').classList.remove('hidden');
     renderTabs();
-    status.textContent = 'Your story pack is ready.';
+    status.textContent = 'Your story pack is ready.' + (data.creditsLeft !== undefined ? ' Credits left: ' + data.creditsLeft : ''); refreshAuth();
     document.getElementById('resultCard').scrollIntoView({ behavior: 'smooth' });
   } catch (e) {
     status.textContent = e.message;
+    if (/log in|free stories are finished/i.test(e.message)) document.getElementById('authCard').classList.remove('hidden');
   } finally {
     document.getElementById('generate').disabled = false;
   }
+};
+
+let thumbStyleIndex = 0;
+const thumbStyles = [
+  ['#1a0533','#7c5cff','#ff4ecd'], ['#2b0a0a','#ff6b35','#ffd166'],
+  ['#02131f','#0ea5e9','#22d3ee'], ['#120024','#db2777','#f59e0b']
+];
+function drawThumbnail() {
+  if (!pack) return;
+  const c = document.getElementById('thumbCanvas');
+  const x = c.getContext('2d');
+  const [bg, a, b] = thumbStyles[thumbStyleIndex % thumbStyles.length];
+  const g = x.createLinearGradient(0,0,1280,720);
+  g.addColorStop(0,bg); g.addColorStop(.55,a); g.addColorStop(1,b);
+  x.fillStyle = g; x.fillRect(0,0,1280,720);
+  x.fillStyle = 'rgba(0,0,0,.28)'; x.fillRect(0,470,1280,250);
+  x.textAlign = 'center';
+  x.fillStyle = '#ffd166';
+  x.font = '900 54px Inter, Arial, sans-serif';
+  x.fillText('AI STORY', 640, 110);
+  const words = String(pack.thumbnailText || pack.title || 'Story').split(/\s+/);
+  const lines = []; let line = '';
+  words.forEach(w => { if ((line + ' ' + w).trim().length > 16) { lines.push(line.trim()); line = w; } else line += ' ' + w; });
+  if (line.trim()) lines.push(line.trim());
+  x.fillStyle = '#ffffff';
+  x.shadowColor = 'rgba(0,0,0,.65)'; x.shadowBlur = 18; x.shadowOffsetY = 6;
+  x.font = '900 104px Inter, Arial, sans-serif';
+  lines.slice(0,3).forEach((l,i) => x.fillText(l.toUpperCase(), 640, 300 + i*118));
+  x.shadowBlur = 0;
+  x.font = '700 40px Inter, Arial, sans-serif';
+  x.fillStyle = '#ffffff';
+  const title = String(pack.title || '');
+  x.fillText(title.length > 58 ? title.slice(0,58) + '…' : title, 640, 650);
+}
+document.getElementById('thumbStyle').onclick = () => { thumbStyleIndex++; drawThumbnail(); };
+document.getElementById('thumbDownload').onclick = () => {
+  const a = document.createElement('a');
+  a.href = document.getElementById('thumbCanvas').toDataURL('image/png');
+  a.download = 'thumbnail.png';
+  a.click();
 };
 
 document.getElementById('copyBtn').onclick = async () => {

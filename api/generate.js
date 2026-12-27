@@ -2,6 +2,8 @@
 // The key is read from the GEMINI_API_KEY environment variable (set in Vercel).
 // Never put the key in frontend code or in GitHub.
 
+import { supabaseConfigured, getUserFromRequest, getOrCreateProfile, setCredits, isAdmin } from "./_supabase.js";
+
 const MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
 
 function buildPrompt({ idea, language, characters, lengthMinutes }) {
@@ -33,6 +35,9 @@ Return ONLY valid JSON with exactly these fields:
 Rules:
 - The story must be about the user's exact idea, even if it is unusual.
 - Every scene prompt must repeat the same character descriptions word for word so characters stay consistent.
+- Never put character look descriptions in brackets inside the script or voice-over narration; introduce characters naturally by name and role.
+- Scene count must match the target length: about 4 scenes per minute (6 minutes = 24 scenes), in every language.
+- Script and voice-over length must match the target minutes in every language, including Urdu.
 - Scene prompts must be in English (AI image/video tools understand English best).
 - No markdown, no explanation outside the JSON.`;
 }
@@ -40,6 +45,17 @@ Rules:
 export default async function handler(req, res) {
   if (req.method !== "POST") {
     return res.status(405).json({ error: "Method not allowed" });
+  }
+
+  if (!supabaseConfigured()) {
+    return res.status(500).json({ error: "Login system is not configured yet." });
+  }
+  const user = await getUserFromRequest(req);
+  if (!user) return res.status(401).json({ error: "Please log in first. New users get 3 free stories." });
+  let profile;
+  try { profile = await getOrCreateProfile(user); } catch (e) { console.error(e); return res.status(500).json({ error: "Could not load your credits." }); }
+  if (!isAdmin(user) && (profile.credits || 0) <= 0) {
+    return res.status(402).json({ error: "Your free stories are finished. Please contact us on WhatsApp to buy more credits.", code: "NO_CREDITS" });
   }
 
   const apiKey = process.env.GEMINI_API_KEY;
@@ -91,7 +107,12 @@ export default async function handler(req, res) {
       return res.status(502).json({ error: "AI returned an unreadable story. Please try again." });
     }
 
-    return res.status(200).json({ pack });
+    let creditsLeft = profile.credits;
+    if (!isAdmin(user)) {
+      const updated = await setCredits(user.id, Math.max(0, (profile.credits || 0) - 1));
+      creditsLeft = updated.credits;
+    }
+    return res.status(200).json({ pack, creditsLeft });
   } catch (err) {
     console.error(err);
     return res.status(500).json({ error: "Something went wrong. Please try again." });
