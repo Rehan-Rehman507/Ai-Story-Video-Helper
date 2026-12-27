@@ -8,66 +8,64 @@
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,700;0,900;1,600;1,800&display=swap" rel="stylesheet">
 <style>
   :root{
-    --bg:#070812; --panel:rgba(255,255,255,.055); --panel2:rgba(255,255,255,.085);
-    --line:rgba(255,255,255,.11); --text:#f6f7ff; --muted:#aeb4d8;
-    --violet:#7c5cff; --pink:#ff4ecd; --cyan:#25d6ff; --gold:#ffd166;
+    --bg:#fdf6ee; --panel:#ffffff; --panel2:#fffaf4;
+    --line:#ecd9d2; --text:#2b1020; --muted:#7a5a68;
+    --violet:#7f1d3a; --pink:#be3455; --cyan:#b45309; --gold:#d97706;
   }
   *{box-sizing:border-box}
   html{scroll-behavior:smooth}
   body{
     font-family:Inter,system-ui,Arial,sans-serif;margin:0;color:var(--text);
-    background:
-      radial-gradient(900px 500px at 15% -10%, rgba(124,92,255,.45), transparent 60%),
-      radial-gradient(800px 500px at 90% 0%, rgba(255,78,205,.32), transparent 60%),
-      radial-gradient(700px 600px at 50% 110%, rgba(37,214,255,.22), transparent 60%),
-      var(--bg);
+    background:linear-gradient(180deg,#fdf6ee,#fbeee6 420px,#fdf6ee);
     min-height:100vh;
   }
-  .wrap{max-width:980px;margin:0 auto;padding:0 18px 72px}
-  nav{display:flex;align-items:center;justify-content:space-between;padding:20px 0}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 18px 72px}
+  nav{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:16px 0;position:sticky;top:0;z-index:40;background:rgba(253,246,238,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
   .logo{display:flex;align-items:center;gap:11px;font-weight:900;letter-spacing:-.02em}
   .logoMark{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;font-size:20px;
-    background:linear-gradient(135deg,var(--violet),var(--pink));box-shadow:0 10px 30px rgba(124,92,255,.45)}
+    background:linear-gradient(135deg,#7f1d3a,#be3455);box-shadow:0 10px 26px rgba(127,29,58,.35);color:#fff}
   .badge{font-size:12px;font-weight:700;color:#dff8ff;background:rgba(37,214,255,.13);
     border:1px solid rgba(37,214,255,.35);padding:7px 11px;border-radius:999px}
   .hero{text-align:center;padding:38px 0 30px}
   .eyebrow{color:var(--cyan);font-weight:800;letter-spacing:.14em;text-transform:uppercase;font-size:12px}
-  h1{font-size:clamp(38px,7vw,68px);line-height:.98;letter-spacing:-.045em;margin:14px 0}
+  h1{font-family:'Playfair Display',Georgia,serif;font-size:clamp(42px,7vw,76px);line-height:1.02;letter-spacing:-.02em;margin:14px 0}
+h1 em{color:#fbbf24;font-style:italic}
+h2{font-family:'Playfair Display',Georgia,serif}
   h1 .grad{background:linear-gradient(90deg,var(--cyan),var(--violet),var(--pink));
     -webkit-background-clip:text;background-clip:text;color:transparent}
   .sub{color:var(--muted);font-size:18px;line-height:1.65;max-width:720px;margin:0 auto}
   .pills{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:22px}
   .pill{font-size:13px;color:#e7e9ff;background:var(--panel);border:1px solid var(--line);
     padding:8px 12px;border-radius:999px}
-  .card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);
+  .card{background:#fff;border:1px solid var(--line);
     border-radius:22px;padding:22px;margin-bottom:16px;backdrop-filter:blur(14px);
-    box-shadow:0 24px 60px rgba(0,0,0,.28)}
+    box-shadow:0 18px 44px rgba(90,30,50,.10)}
   .step{display:flex;align-items:center;gap:10px;font-weight:800;margin:0 0 14px}
-  .num{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:14px;
-    background:linear-gradient(135deg,var(--violet),var(--pink))}
+  .num{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:14px;color:#fff;
+    background:linear-gradient(135deg,#7f1d3a,#be3455)}
   textarea,input,select{width:100%;padding:14px;border-radius:14px;border:1px solid var(--line);
-    background:rgba(5,6,18,.62);color:#fff;font-size:16px;font-family:inherit;outline:none}
+    background:#fffdfb;color:var(--text);font-size:16px;font-family:inherit;outline:none}
   textarea:focus,input:focus,select:focus{border-color:var(--violet);box-shadow:0 0 0 4px rgba(124,92,255,.18)}
   .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
   .char{display:grid;grid-template-columns:1fr 1fr 1.4fr auto;gap:8px;margin-bottom:8px}
   @media(max-width:700px){.row{grid-template-columns:1fr}.char{grid-template-columns:1fr 1fr}}
   button{cursor:pointer;border:0;border-radius:13px;padding:12px 18px;font-size:15px;font-weight:750;font-family:inherit}
   .primary{width:100%;padding:17px;font-size:18px;color:#fff;
-    background:linear-gradient(90deg,var(--violet),var(--pink));
-    box-shadow:0 16px 38px rgba(255,78,205,.28);transition:.2s}
+    background:linear-gradient(90deg,#7f1d3a,#be3455);
+    box-shadow:0 16px 34px rgba(127,29,58,.30);transition:.2s}
   .primary:hover{transform:translateY(-1px)}
   .primary:disabled{opacity:.55;transform:none}
-  .ghost{background:rgba(255,255,255,.08);color:#eef0ff;border:1px solid var(--line)}
+  .ghost{background:#fff;color:#5b2338;border:1px solid var(--line)}
   .small{padding:9px 13px;font-size:14px}
   .examples{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
   .examples button{font-size:13px;padding:8px 11px}
   #status{min-height:24px;color:var(--gold);margin:13px 0 0;text-align:center}
   .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
-  .tabs button.active{background:linear-gradient(90deg,var(--violet),var(--pink));color:#fff;border-color:transparent}
-  pre{white-space:pre-wrap;word-wrap:break-word;background:rgba(5,6,18,.66);
+  .tabs button.active{background:linear-gradient(90deg,#7f1d3a,#be3455);color:#fff;border-color:transparent}
+  pre{white-space:pre-wrap;word-wrap:break-word;background:#fffaf4;color:var(--text);
     border:1px solid var(--line);border-radius:16px;padding:18px;line-height:1.7;font-family:inherit}
   .hidden{display:none}
   .features{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:22px}
@@ -76,28 +74,37 @@
   .feature b{display:block;margin-bottom:6px}
   .feature span{color:var(--muted);line-height:1.55;font-size:14px}
   footer{text-align:center;color:#7f86b3;font-size:13px;padding-top:28px}
-  body.light{--bg:#f4f5fb;--panel:rgba(20,24,60,.05);--panel2:rgba(20,24,60,.08);
-    --line:rgba(20,24,60,.13);--text:#141838;--muted:#565d8c;
+  body.light{--bg:#1c0a14;--panel:#2b1220;--panel2:#331627;
+    --line:rgba(255,205,190,.18);--text:#fff3ea;--muted:#d8b4ac;
     background:radial-gradient(900px 500px at 15% -10%, rgba(124,92,255,.22), transparent 60%),
     radial-gradient(800px 500px at 90% 0%, rgba(255,78,205,.16), transparent 60%),var(--bg)}
-  body.light textarea,body.light input,body.light select{background:#fff;color:#141838}
-  body.light pre{background:#fff}
-  body.light .ghost{background:rgba(20,24,60,.06);color:#232946}
-  body.light .pill{color:#232946}
+  body.light textarea,body.light input,body.light select{background:#1c0a14;color:#fff3ea}
+  body.light .card,body.light .price,body.light .feature{background:#2b1220}
+  body.light nav{background:rgba(28,10,20,.92)}
+  body.light pre{background:#1c0a14}
+  body.light .ghost{background:rgba(255,255,255,.08);color:#fff3ea}
+  body.light .pill{color:#fff3ea}
   .themeBtn{font-size:14px;padding:9px 14px}
   .waFloat{position:fixed;right:18px;bottom:18px;z-index:50;background:#25d366;color:#fff;
     padding:14px 18px;border-radius:999px;font-weight:800;text-decoration:none;
     box-shadow:0 14px 34px rgba(37,211,102,.4)}
   .authBar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-  .banner{position:relative;overflow:hidden;border-radius:28px;padding:44px 28px;margin:8px 0 22px;
-    background:linear-gradient(120deg,#160b36,#4c1d95 42%,#be185d 78%,#f59e0b);
+  .banner{position:relative;overflow:hidden;border-radius:28px;padding:52px 34px;margin:18px 0 22px;text-align:left;
+    background:
+      radial-gradient(180px 90px at 82% 18%,rgba(251,191,36,.85),transparent 65%),
+      radial-gradient(520px 300px at 88% 90%,rgba(190,52,85,.55),transparent 65%),
+      linear-gradient(100deg,rgba(24,5,18,.94) 0%,rgba(67,12,36,.88) 48%,rgba(127,29,58,.55) 78%,rgba(217,119,6,.45)),
+      repeating-linear-gradient(90deg,transparent 0 118px,rgba(255,220,180,.16) 118px 126px,transparent 126px 244px),
+      linear-gradient(180deg,#3b0f2a,#7f1d3a 58%,#b45309);
     box-shadow:0 30px 80px rgba(124,92,255,.35)}
   .banner:before{content:"";position:absolute;inset:0;
     background:radial-gradient(420px 220px at 18% 0%,rgba(255,255,255,.28),transparent 60%),
     radial-gradient(380px 240px at 92% 110%,rgba(37,214,255,.35),transparent 60%)}
   .banner>*{position:relative}
   .banner h1{color:#fff}
-  .banner .sub{color:#e9e4ff}
+  .banner .sub{color:#ffe9d6;margin:0;max-width:640px}
+  .banner .pills{justify-content:flex-start}
+  .banner .pill{background:rgba(0,0,0,.38);color:#fff;border-color:rgba(255,255,255,.28)}
   .mockRow{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:28px}
   @media(max-width:700px){.mockRow{grid-template-columns:1fr}}
   .mock{background:rgba(5,6,18,.55);border:1px solid rgba(255,255,255,.22);border-radius:18px;padding:16px;text-align:left}
@@ -116,18 +123,33 @@
 <div class="wrap">
   <nav>
     <div class="logo"><span class="logoMark">▶</span> AI Story Video Helper</div>
-    <span class="authBar"><span class="badge" id="creditBadge">3 free stories</span><button class="ghost themeBtn" id="authBtn" type="button">Log in</button><button class="ghost themeBtn" id="themeBtn" type="button">☀ Light</button></span>
+    <div style="display:flex;gap:18px;flex-wrap:wrap;font-weight:700">
+      <a href="#create" style="color:var(--text);text-decoration:none">Create</a>
+      <a href="#flow" style="color:var(--text);text-decoration:none">Flow</a>
+      <a href="#pricing" style="color:var(--text);text-decoration:none">Pricing</a>
+      <a href="#roadmap" style="color:var(--text);text-decoration:none">Roadmap</a>
+      <a href="#faq" style="color:var(--text);text-decoration:none">FAQ</a>
+    </div>
+    <span class="authBar"><span class="badge" id="creditBadge">3 free stories</span><button class="ghost themeBtn" id="authBtn" type="button">Log in</button><button class="ghost themeBtn" id="themeBtn" type="button">🌙 Dark</button></span>
   </nav>
 
   <section class="hero banner">
     <div class="eyebrow" style="color:#ffd166">For story YouTubers</div>
-    <h1>Just write the idea.<br>Get the full story ready.</h1>
+    <h1>Just write the idea.<br>Get the <em>full story</em><br>ready.</h1>
+    <p style="font-family:'Playfair Display',Georgia,serif;font-style:italic;color:#fcd9a8;font-size:22px;margin:0 0 12px">From hate to love — every story, in one click</p>
     <p class="sub">Script, scene prompts, title, thumbnail, voice-over and upload kit — written by real AI from your own idea, in your language.</p>
     <div class="pills">
       <span class="pill">Any idea works</span>
       <span class="pill">10 languages</span>
       <span class="pill">1–6 characters</span>
       <span class="pill">3 free stories</span>
+      <span class="pill">Full script</span><span class="pill">Scene prompts</span>
+      <span class="pill">Title + thumbnail</span><span class="pill">Voice-over</span>
+      <span class="pill">Storyboard</span><span class="pill">Urdu · Hindi · English + 7</span>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:22px">
+      <a href="#create" style="background:#be3455;color:#fff;padding:14px 22px;border-radius:999px;font-weight:800;text-decoration:none">Create a free story</a>
+      <a href="#flow" style="border:1px solid rgba(255,255,255,.55);color:#fff;padding:14px 22px;border-radius:999px;font-weight:800;text-decoration:none">See the flow</a>
     </div>
     <div class="mockRow">
       <div class="mock"><b>1 · Idea likho</b><span>“A rich boy loves a poor girl” — bas ek line.</span></div>
@@ -152,14 +174,19 @@
     <p id="authStatus" style="color:var(--gold)"></p>
   </div>
 
-  <div class="card">
+  <div class="card" id="create">
     <p class="step"><span class="num">1</span> Your idea</p>
+    <p style="color:var(--muted);margin-top:-6px">Ek line likho, ya neeche se ready niche select karo.</p>
     <textarea id="idea" rows="3" placeholder="Example: cat and women love"></textarea>
     <div class="examples">
       <button class="ghost" type="button" data-idea="A poor girl marries a rich boy who hates her, then he falls in love">Hate to love</button>
       <button class="ghost" type="button" data-idea="cat and women love">Cat &amp; woman</button>
       <button class="ghost" type="button" data-idea="A mother sacrifices everything for her son's education">Mother's sacrifice</button>
       <button class="ghost" type="button" data-idea="A boy spends one night in a haunted haveli for a bet">Horror haveli</button>
+      <button class="ghost" type="button" data-idea="Forced marriage turns into true love after a family secret">Forced marriage</button>
+      <button class="ghost" type="button" data-idea="Childhood friends meet again after 15 years and fall in love">Childhood love</button>
+      <button class="ghost" type="button" data-idea="A kind child helps a poor old man and learns a moral lesson">Moral story for kids</button>
+      <button class="ghost" type="button" data-idea="A poor boy becomes rich and returns to the girl who believed in him">Poor boy success</button>
     </div>
   </div>
 
@@ -212,7 +239,24 @@
     <div class="feature"><b>Ready to upload</b><span>Title, thumbnail text, description and tags included.</span></div>
   </section>
 
-  <h2 class="sectionTitle">Pricing</h2>
+  <h2 class="sectionTitle">Sample story pack</h2>
+  <section class="features">
+    <div class="feature"><b>Arham × Mahnoor — Hate to love</b><span>2 characters · 24 scenes · Urdu · 6 min voice · 16:9<br><br>Script, scene prompts, voice-over, title, thumbnail, description aur tags — sab ek pack mein.</span></div>
+    <div class="feature"><b>Storyboard</b><span>Har scene ka alag prompt, same characters ke saath, taake video mein chehray na badlein.</span></div>
+    <div class="feature"><b>Thumbnail maker</b><span>1280×720 thumbnail image download, style change ke saath.</span></div>
+  </section>
+
+  <h2 class="sectionTitle" id="flow">The flow is simple</h2>
+  <section class="features">
+    <div class="feature"><b>1 · Write the idea</b><span>Ek line mein apni kahani ka idea likho.</span></div>
+    <div class="feature"><b>2 · Get the script</b><span>AI poori kahani aur voice-over likh dega.</span></div>
+    <div class="feature"><b>3 · Make the scenes</b><span>Scene prompts apne video tool mein paste karo.</span></div>
+    <div class="feature"><b>4 · Title + thumbnail</b><span>Click wala title aur thumbnail ready milega.</span></div>
+    <div class="feature"><b>5 · Download &amp; upload</b><span>Poora pack download kar ke YouTube par upload karo.</span></div>
+    <div class="feature"><b>3 free stories</b><span>Pehle free test karo, pasand aye to credits lo.</span></div>
+  </section>
+
+  <h2 class="sectionTitle" id="pricing">Pricing</h2>
   <section class="priceGrid">
     <div class="price"><b>Free</b><div class="amt">Rs. 0</div><span>3 story packs<br>10 languages<br>Thumbnail download</span></div>
     <div class="price pop"><b>Creator Pack</b><div class="amt">Rs. 499</div><span>30 story packs<br>WhatsApp par payment<br>JazzCash / Easypaisa</span></div>
@@ -220,13 +264,28 @@
   </section>
   <p style="text-align:center;color:var(--muted)">Credits lene ke liye neeche WhatsApp button dabao.</p>
 
-  <footer>AI Story Video Helper · Made for story creators</footer>
+  <h2 class="sectionTitle" id="roadmap">What's live, what's coming</h2>
+  <section class="features">
+    <div class="feature"><b>Live now</b><span>Real AI story pack, 10 languages, login, 3 free credits, thumbnail download, WhatsApp support.</span></div>
+    <div class="feature"><b>Coming next</b><span>AI photo thumbnail, subtitles file, saved projects, teleprompter.</span></div>
+    <div class="feature"><b>Later</b><span>Website ke andar video generation, taake download kar ke seedha upload ho.</span></div>
+  </section>
+
+  <h2 class="sectionTitle" id="faq">FAQ</h2>
+  <section class="features" style="grid-template-columns:1fr">
+    <div class="feature"><b>Kya ye asal AI hai?</b><span>Haan. Har kahani tumhare idea se nayi likhi jati hai, ready-made template nahi hai.</span></div>
+    <div class="feature"><b>Free mein kitna milega?</b><span>Har naye user ko 3 story packs free milte hain.</span></div>
+    <div class="feature"><b>Credits kaise loon?</b><span>Neeche WhatsApp button dabao, JazzCash/Easypaisa se payment karo, credits admin approve kar dega.</span></div>
+    <div class="feature"><b>Scene prompts English mein kyun hain?</b><span>AI image/video tools English sab se achi samajhte hain, is liye prompts English mein rehte hain.</span></div>
+  </section>
+
+  <footer>AI Story Video Helper — for story creators in 10 languages, built from the Dream Tales experience.</footer>
 </div>
 <a class="waFloat" id="waBtn" href="#" target="_blank" rel="noopener">WhatsApp par rabta karo</a>
 
 <script>
 const themeBtn=document.getElementById('themeBtn');
-function setTheme(light){document.body.classList.toggle('light',light);themeBtn.textContent=light?'🌙 Dark':'☀ Light';try{localStorage.setItem('theme',light?'light':'dark')}catch(e){}}
+function setTheme(light){document.body.classList.toggle('light',light);themeBtn.textContent=light?'☀ Light':'🌙 Dark';try{localStorage.setItem('theme',light?'light':'dark')}catch(e){}}
 themeBtn.onclick=()=>setTheme(!document.body.classList.contains('light'));
 try{if(localStorage.getItem('theme')==='light')setTheme(true)}catch(e){}
 const cfg = window.APP_CONFIG || {};
