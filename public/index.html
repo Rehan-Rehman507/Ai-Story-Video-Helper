@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AI Story Video Helper — Idea in, full story pack out</title>
+<meta name="description" content="Write one story idea and get a full YouTube story pack: script, scene prompts, title, thumbnail text, voice-over and upload kit in 10 languages." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#070812; --panel:rgba(255,255,255,.055); --panel2:rgba(255,255,255,.085);
+    --line:rgba(255,255,255,.11); --text:#f6f7ff; --muted:#aeb4d8;
+    --violet:#7c5cff; --pink:#ff4ecd; --cyan:#25d6ff; --gold:#ffd166;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:Inter,system-ui,Arial,sans-serif;margin:0;color:var(--text);
+    background:
+      radial-gradient(900px 500px at 15% -10%, rgba(124,92,255,.45), transparent 60%),
+      radial-gradient(800px 500px at 90% 0%, rgba(255,78,205,.32), transparent 60%),
+      radial-gradient(700px 600px at 50% 110%, rgba(37,214,255,.22), transparent 60%),
+      var(--bg);
+    min-height:100vh;
+  }
+  .wrap{max-width:980px;margin:0 auto;padding:0 18px 72px}
+  nav{display:flex;align-items:center;justify-content:space-between;padding:20px 0}
+  .logo{display:flex;align-items:center;gap:11px;font-weight:900;letter-spacing:-.02em}
+  .logoMark{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;font-size:20px;
+    background:linear-gradient(135deg,var(--violet),var(--pink));box-shadow:0 10px 30px rgba(124,92,255,.45)}
+  .badge{font-size:12px;font-weight:700;color:#dff8ff;background:rgba(37,214,255,.13);
+    border:1px solid rgba(37,214,255,.35);padding:7px 11px;border-radius:999px}
+  .hero{text-align:center;padding:38px 0 30px}
+  .eyebrow{color:var(--cyan);font-weight:800;letter-spacing:.14em;text-transform:uppercase;font-size:12px}
+  h1{font-size:clamp(38px,7vw,68px);line-height:.98;letter-spacing:-.045em;margin:14px 0}
+  h1 .grad{background:linear-gradient(90deg,var(--cyan),var(--violet),var(--pink));
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{color:var(--muted);font-size:18px;line-height:1.65;max-width:720px;margin:0 auto}
+  .pills{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:22px}
+  .pill{font-size:13px;color:#e7e9ff;background:var(--panel);border:1px solid var(--line);
+    padding:8px 12px;border-radius:999px}
+  .card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);
+    border-radius:22px;padding:22px;margin-bottom:16px;backdrop-filter:blur(14px);
+    box-shadow:0 24px 60px rgba(0,0,0,.28)}
+  .step{display:flex;align-items:center;gap:10px;font-weight:800;margin:0 0 14px}
+  .num{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:14px;
+    background:linear-gradient(135deg,var(--violet),var(--pink))}
+  textarea,input,select{width:100%;padding:14px;border-radius:14px;border:1px solid var(--line);
+    background:rgba(5,6,18,.62);color:#fff;font-size:16px;font-family:inherit;outline:none}
+  textarea:focus,input:focus,select:focus{border-color:var(--violet);box-shadow:0 0 0 4px rgba(124,92,255,.18)}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .char{display:grid;grid-template-columns:1fr 1fr 1.4fr auto;gap:8px;margin-bottom:8px}
+  @media(max-width:700px){.row{grid-template-columns:1fr}.char{grid-template-columns:1fr 1fr}}
+  button{cursor:pointer;border:0;border-radius:13px;padding:12px 18px;font-size:15px;font-weight:750;font-family:inherit}
+  .primary{width:100%;padding:17px;font-size:18px;color:#fff;
+    background:linear-gradient(90deg,var(--violet),var(--pink));
+    box-shadow:0 16px 38px rgba(255,78,205,.28);transition:.2s}
+  .primary:hover{transform:translateY(-1px)}
+  .primary:disabled{opacity:.55;transform:none}
+  .ghost{background:rgba(255,255,255,.08);color:#eef0ff;border:1px solid var(--line)}
+  .small{padding:9px 13px;font-size:14px}
+  .examples{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .examples button{font-size:13px;padding:8px 11px}
+  #status{min-height:24px;color:var(--gold);margin:13px 0 0;text-align:center}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .tabs button.active{background:linear-gradient(90deg,var(--violet),var(--pink));color:#fff;border-color:transparent}
+  pre{white-space:pre-wrap;word-wrap:break-word;background:rgba(5,6,18,.66);
+    border:1px solid var(--line);border-radius:16px;padding:18px;line-height:1.7;font-family:inherit}
+  .hidden{display:none}
+  .features{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:22px}
+  @media(max-width:700px){.features{grid-template-columns:1fr}}
+  .feature{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px}
+  .feature b{display:block;margin-bottom:6px}
+  .feature span{color:var(--muted);line-height:1.55;font-size:14px}
+  footer{text-align:center;color:#7f86b3;font-size:13px;padding-top:28px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <div class="logo"><span class="logoMark">▶</span> AI Story Video Helper</div>
+    <span class="badge">Real AI · 10 languages</span>
+  </nav>
+
+  <section class="hero">
+    <div class="eyebrow">For story YouTubers</div>
+    <h1>Just write the idea.<br><span class="grad">Get the full story ready.</span></h1>
+    <p class="sub">Script, scene prompts, title, thumbnail text, voice-over and upload kit — written by real AI from your own idea, in your language.</p>
+    <div class="pills">
+      <span class="pill">Any idea works</span>
+      <span class="pill">1–6 characters</span>
+      <span class="pill">Character consistency</span>
+      <span class="pill">Copy &amp; download</span>
+    </div>
+  </section>
+
+  <div class="card">
+    <p class="step"><span class="num">1</span> Your idea</p>
+    <textarea id="idea" rows="3" placeholder="Example: cat and women love"></textarea>
+    <div class="examples">
+      <button class="ghost" type="button" data-idea="A poor girl marries a rich boy who hates her, then he falls in love">Hate to love</button>
+      <button class="ghost" type="button" data-idea="cat and women love">Cat &amp; woman</button>
+      <button class="ghost" type="button" data-idea="A mother sacrifices everything for her son's education">Mother's sacrifice</button>
+      <button class="ghost" type="button" data-idea="A boy spends one night in a haunted haveli for a bet">Horror haveli</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <p class="step"><span class="num">2</span> Language &amp; characters</p>
+    <div class="row">
+      <select id="language">
+        <option>English</option><option>Urdu</option><option>Hindi</option>
+        <option>Arabic</option><option>Russian</option><option>Spanish</option>
+        <option>Indonesian</option><option>Turkish</option><option>Portuguese</option>
+        <option>Bengali</option>
+      </select>
+      <select id="length">
+        <option value="1">1 minute (Shorts)</option>
+        <option value="3">3 minutes</option>
+        <option value="6" selected>6 minutes</option>
+        <option value="10">10 minutes</option>
+      </select>
+    </div>
+    <div style="height:12px"></div>
+    <div id="characters"></div>
+    <button class="ghost small" id="addChar" type="button">+ Add character</button>
+  </div>
+
+  <div class="card">
+    <p class="step"><span class="num">3</span> Generate</p>
+    <button class="primary" id="generate" type="button">Generate my story pack</button>
+    <p id="status"></p>
+  </div>
+
+  <div class="card hidden" id="resultCard">
+    <div class="tabs" id="tabs"></div>
+    <pre id="output"></pre>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="ghost small" id="copyBtn" type="button">Copy this tab</button>
+      <button class="ghost small" id="downloadBtn" type="button">Download full pack (.txt)</button>
+    </div>
+  </div>
+
+  <section class="features">
+    <div class="feature"><b>Real AI writing</b><span>Every story is written fresh from your idea — not a fixed template.</span></div>
+    <div class="feature"><b>Same characters</b><span>Scene prompts repeat exact character looks for consistency.</span></div>
+    <div class="feature"><b>Ready to upload</b><span>Title, thumbnail text, description and tags included.</span></div>
+  </section>
+
+  <footer>AI Story Video Helper · Made for story creators</footer>
+</div>
+
+<script>
+const charsEl = document.getElementById('characters');
+function addCharacter(name='', type='', look='') {
+  if (charsEl.children.length >= 6) return;
+  const div = document.createElement('div');
+  div.className = 'char';
+  div.innerHTML =
+    '<input placeholder="Name" value="' + name + '">' +
+    '<input placeholder="Type (girl, cat, mother...)" value="' + type + '">' +
+    '<input placeholder="Look (age, hair, clothes)" value="' + look + '">' +
+    '<button class="ghost small" type="button">Remove</button>';
+  div.querySelector('button').onclick = () => {
+    if (charsEl.children.length > 1) div.remove();
+  };
+  charsEl.appendChild(div);
+}
+addCharacter('Arham','boy','28 years old, short black hair, light beard, black shalwar kameez');
+addCharacter('Mahnoor','girl','24 years old, long black hair, maroon embroidered shalwar kameez');
+document.getElementById('addChar').onclick = () => addCharacter();
+
+document.querySelectorAll('[data-idea]').forEach(btn => {
+  btn.onclick = () => { document.getElementById('idea').value = btn.dataset.idea; };
+});
+
+let pack = null;
+let currentTab = 'script';
+const tabDefs = [
+  ['script','Script'], ['scenePrompts','Scene Prompts'], ['voiceOver','Voice-over'],
+  ['title','Title & Thumbnail'], ['upload','Description & Tags']
+];
+
+function tabText(key) {
+  if (!pack) return '';
+  if (key === 'scenePrompts') return (pack.scenePrompts || []).map((s,i)=>'Scene ' + (i+1) + ': ' + s).join('\n\n');
+  if (key === 'title') return 'Title: ' + pack.title + '\n\nThumbnail text: ' + pack.thumbnailText;
+  if (key === 'upload') return pack.description + '\n\nTags: ' + (pack.tags||[]).join(', ');
+  return pack[key] || '';
+}
+
+function renderTabs() {
+  const tabs = document.getElementById('tabs');
+  tabs.innerHTML = '';
+  tabDefs.forEach(([key,label]) => {
+    const b = document.createElement('button');
+    b.className = 'ghost small' + (key === currentTab ? ' active' : '');
+    b.textContent = label;
+    b.onclick = () => { currentTab = key; renderTabs(); };
+    tabs.appendChild(b);
+  });
+  document.getElementById('output').textContent = tabText(currentTab);
+}
+
+document.getElementById('generate').onclick = async () => {
+  const idea = document.getElementById('idea').value.trim();
+  const status = document.getElementById('status');
+  if (idea.length < 3) { status.textContent = 'Please write your story idea first.'; return; }
+  const characters = [...charsEl.children].map(div => {
+    const [name, type, look] = [...div.querySelectorAll('input')].map(i => i.value.trim());
+    return { name, type, look };
+  }).filter(c => c.name);
+
+  status.textContent = 'AI is writing your story... this can take 20-60 seconds.';
+  document.getElementById('generate').disabled = true;
+  try {
+    const res = await fetch('/api/generate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        idea,
+        language: document.getElementById('language').value,
+        lengthMinutes: Number(document.getElementById('length').value),
+        characters
+      })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Something went wrong');
+    pack = data.pack;
+    currentTab = 'script';
+    document.getElementById('resultCard').classList.remove('hidden');
+    renderTabs();
+    status.textContent = 'Your story pack is ready.';
+    document.getElementById('resultCard').scrollIntoView({ behavior: 'smooth' });
+  } catch (e) {
+    status.textContent = e.message;
+  } finally {
+    document.getElementById('generate').disabled = false;
+  }
+};
+
+document.getElementById('copyBtn').onclick = async () => {
+  try { await navigator.clipboard.writeText(tabText(currentTab)); } catch (e) {}
+};
+
+document.getElementById('downloadBtn').onclick = () => {
+  if (!pack) return;
+  const full = tabDefs.map(([key,label]) => '===== ' + label + ' =====\n\n' + tabText(key)).join('\n\n');
+  const blob = new Blob([full], { type: 'text/plain;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'story-pack.txt';
+  a.click();
+  URL.revokeObjectURL(a.href);
+};
+</script>
+</body>
+</html>
